@@ -1,0 +1,154 @@
+// =============================================================================
+// Project 26: Supplier Delivery Performance Dashboard
+// Power BI DAX Measures Library (_KPI_Measures table)
+// =============================================================================
+
+Total PO Lines =
+COUNTROWS ( FACT_PO_LINES )
+
+Due PO Lines =
+CALCULATE (
+    COUNTROWS ( FACT_PO_LINES ),
+    FACT_PO_LINES[is_due_for_otif] = 1
+)
+
+Completed PO Lines =
+CALCULATE (
+    COUNTROWS ( FACT_PO_LINES ),
+    FACT_PO_LINES[po_status] = "COMPLETED"
+)
+
+Open In-Transit Lines =
+CALCULATE (
+    COUNTROWS ( FACT_PO_LINES ),
+    FACT_PO_LINES[po_status] = "OPEN_IN_TRANSIT"
+)
+
+Overdue Missing Receipt Lines =
+CALCULATE (
+    COUNTROWS ( FACT_PO_LINES ),
+    FACT_PO_LINES[po_status] = "OVERDUE_MISSING"
+)
+
+On-Time Lines =
+CALCULATE (
+    SUM ( FACT_PO_LINES[is_on_time] ),
+    FACT_PO_LINES[is_due_for_otif] = 1
+)
+
+In-Full Lines =
+CALCULATE (
+    SUM ( FACT_PO_LINES[is_in_full] ),
+    FACT_PO_LINES[is_due_for_otif] = 1
+)
+
+OTIF Lines =
+CALCULATE (
+    SUM ( FACT_PO_LINES[is_otif] ),
+    FACT_PO_LINES[is_due_for_otif] = 1
+)
+
+On-Time % =
+DIVIDE ( [On-Time Lines], [Due PO Lines], 0 )
+
+In-Full % =
+DIVIDE ( [In-Full Lines], [Due PO Lines], 0 )
+
+OTIF % =
+DIVIDE ( [OTIF Lines], [Due PO Lines], 0 )
+
+Quantity Fill Rate % =
+VAR OrderedQ =
+    CALCULATE ( SUM ( FACT_PO_LINES[ordered_qty] ), FACT_PO_LINES[is_due_for_otif] = 1 )
+VAR DeliveredQ =
+    CALCULATE ( SUM ( FACT_PO_LINES[delivered_qty] ), FACT_PO_LINES[is_due_for_otif] = 1 )
+RETURN
+    DIVIDE ( DeliveredQ, OrderedQ, 0 )
+
+Capped Fill Rate % =
+MIN ( 1, [Quantity Fill Rate %] )
+
+Composite Supplier Score =
+VAR OTIF_Pts = 50 * [OTIF %]
+VAR OT_Pts   = 25 * [On-Time %]
+VAR IF_Pts   = 15 * [In-Full %]
+VAR FR_Pts   = 10 * [Capped Fill Rate %]
+RETURN
+    ROUND ( OTIF_Pts + OT_Pts + IF_Pts + FR_Pts, 2 )
+
+Supplier Performance Tier =
+VAR Score = [Composite Supplier Score]
+RETURN
+    SWITCH (
+        TRUE (),
+        ISBLANK ( Score ), BLANK (),
+        Score >= 90, "Platinum",
+        Score >= 80, "Gold",
+        Score >= 65, "Silver",
+        "At-Risk"
+    )
+
+Dynamic Supplier Rank =
+IF (
+    HASONEVALUE ( DIM_SUPPLIER[supplier_name] ),
+    RANKX (
+        ALLSELECTED ( DIM_SUPPLIER[supplier_name] ),
+        [Composite Supplier Score],
+        ,
+        DESC,
+        DENSE
+    ),
+    BLANK ()
+)
+
+Early Delivery % =
+DIVIDE (
+    CALCULATE ( SUM ( FACT_PO_LINES[is_early] ), FACT_PO_LINES[po_status] = "COMPLETED" ),
+    [Completed PO Lines],
+    0
+)
+
+Partial or Split Shipment % =
+DIVIDE (
+    CALCULATE ( SUM ( FACT_PO_LINES[is_partial_shipment] ), FACT_PO_LINES[po_status] = "COMPLETED" ),
+    [Completed PO Lines],
+    0
+)
+
+Avg Delivery Variance (Days) =
+CALCULATE (
+    AVERAGE ( FACT_PO_LINES[delivery_variance_days] ),
+    FACT_PO_LINES[po_status] = "COMPLETED"
+)
+
+Avg Delay When Late (Days) =
+CALCULATE (
+    AVERAGE ( FACT_PO_LINES[delivery_variance_days] ),
+    FACT_PO_LINES[po_status] = "COMPLETED",
+    FACT_PO_LINES[is_late] = 1
+)
+
+Total Due Order Value =
+CALCULATE (
+    SUM ( FACT_PO_LINES[order_value] ),
+    FACT_PO_LINES[is_due_for_otif] = 1
+)
+
+Order Value at Risk =
+CALCULATE (
+    SUM ( FACT_PO_LINES[order_value] ),
+    FACT_PO_LINES[is_due_for_otif] = 1,
+    FACT_PO_LINES[is_otif] = 0
+)
+
+Contract SLA Target % =
+DIVIDE ( AVERAGE ( DIM_SUPPLIER[contract_sla_otif_pct] ), 100, 0 )
+
+SLA Variance (pp) =
+( [OTIF %] - [Contract SLA Target %] ) * 100
+
+OTIF 3M Rolling Avg =
+AVERAGEX (
+    DATESINPERIOD ( DIM_DATE[full_date], LASTDATE ( DIM_DATE[full_date] ), -3, MONTH ),
+    [OTIF %]
+)

@@ -1,0 +1,18 @@
+metric,count,notes
+Raw receipt rows ingested,2653,Source data/raw/purchase_orders_raw.csv
+Exact duplicate rows removed,45,Deduplicated prior to aggregation
+Rows quarantined (invalid master key),8,Missing/unknown supplier or SKU
+Rows quarantined (invalid qty/price),14,ordered_qty <= 0 or received_qty < 0
+Rows quarantined (delivery/promise < order),12,Impossible chronological dates
+Total rows quarantined,34,Logged in dq_exceptions.csv
+Valid receipt rows retained,2574,Clean receipt rows
+Non-ISO date strings standardized,2169,"Converted DD/MM/YYYY, MM-DD-YYYY, DD-Mon-YYYY -> YYYY-MM-DD"
+Dirty supplier names canonicalized,512,Trimmed whitespace & normalized casing
+Clean PO lines produced,2306,"Rolled up to (po_number, po_line_number) grain"
+Completed PO lines,2145,Included in OTIF
+Overdue missing delivery PO lines,58,Flagged SLA fail (is_otif=0)
+Open in-transit PO lines,38,Promised >= 2026-10-31; excluded from OTIF
+Cancelled PO lines,65,Excluded from OTIF
+Early delivery PO lines,262,actual_delivery_date < promised_date
+Split multi-installment PO lines,208,2 or 3 receipt installments rolled up
+Short-shipped PO lines,324,delivered_qty < ordered_qty
