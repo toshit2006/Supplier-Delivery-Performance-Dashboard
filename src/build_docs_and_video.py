@@ -30,7 +30,8 @@ IMG_DIR = ROOT_DIR / "docs" / "images"
 DOCS_DIR = ROOT_DIR / "docs"
 DEMO_DIR = ROOT_DIR / "demo"
 
-AUTHOR_NAME = "Toshit"
+AUTHOR_NAME = "Toshit Gupta"
+ROLL_NO = "2500320101237"
 REPO_URL = "https://github.com/toshit2006/Supplier-Delivery-Performance-Dashboard"
 
 
@@ -87,10 +88,10 @@ def draw_page_chrome(canvas, doc) -> None:
         canvas.setStrokeColor(colors.HexColor("#CBD5E1"))
         canvas.setLineWidth(0.5)
         canvas.line(42, 42, letter[0] - 42, 42)
-        canvas.drawString(42, 28, f"Supplier Delivery Performance Dashboard | {AUTHOR_NAME}")
+        canvas.drawString(42, 28, f"Supplier Delivery Performance Dashboard | {AUTHOR_NAME} ({ROLL_NO})")
         canvas.drawRightString(letter[0] - 42, 28, f"Page {page_num}")
     else:
-        canvas.drawString(42, 28, f"Supplier Delivery Performance Dashboard | {AUTHOR_NAME}")
+        canvas.drawString(42, 28, f"Supplier Delivery Performance Dashboard | {AUTHOR_NAME} ({ROLL_NO})")
         canvas.drawRightString(letter[0] - 42, 28, "Page 1")
     canvas.restoreState()
 
@@ -132,7 +133,7 @@ def build_report_pdf(t: dict[str, pd.DataFrame]) -> Path:
     story.append(Spacer(1, 14))
     story.append(Paragraph("<b>Project No. 26</b><br/>Operations, IT and Supply Chain using Python, Oracle SQL and Power BI", st["CoverMeta"]))
     story.append(Spacer(1, 16))
-    story.append(Paragraph(f"<b>Submitted by</b><br/>{AUTHOR_NAME}", st["CoverMeta"]))
+    story.append(Paragraph(f"<b>Submitted by</b><br/>{AUTHOR_NAME}<br/>Roll No.: {ROLL_NO}", st["CoverMeta"]))
     story.append(Spacer(1, 16))
     story.append(Paragraph(
         "<b>Dataset</b><br/>Procurement Purchase Order &amp; Shipment Receipts Dataset<br/>"
