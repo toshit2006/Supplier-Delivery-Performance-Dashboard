@@ -33,6 +33,7 @@ DEMO_DIR = ROOT_DIR / "demo"
 AUTHOR_NAME = "Toshit Gupta"
 ROLL_NO = "2500320101237"
 REPO_URL = "https://github.com/toshit2006/Supplier-Delivery-Performance-Dashboard"
+DEMO_VIDEO_URL = f"{REPO_URL}/blob/main/demo/supplier_delivery_demo.mp4"
 
 
 def rl_styles():
@@ -139,21 +140,28 @@ def build_report_pdf(t: dict[str, pd.DataFrame]) -> Path:
         "<b>Dataset</b><br/>Procurement Purchase Order &amp; Shipment Receipts Dataset<br/>"
         "2,653 raw receipt records &rarr; 2,306 PO lines across 20 suppliers", st["CoverMeta"]
     ))
-    story.append(Spacer(1, 24))
-    story.append(Paragraph("PROJECT REPOSITORY", ParagraphStyle("RepoLbl", fontName="Helvetica", fontSize=9.5, alignment=1, textColor=colors.HexColor("#17365D"), spaceAfter=6)))
-    repo_box = Table([[REPO_URL]], colWidths=[410])
-    repo_box.setStyle(TableStyle([
+    story.append(Spacer(1, 20))
+    lbl_style = ParagraphStyle("RepoLbl", fontName="Helvetica", fontSize=9.5, alignment=1, textColor=colors.HexColor("#17365D"), spaceAfter=5)
+    link_style = ParagraphStyle("RepoLink", fontName="Helvetica", fontSize=9.0, alignment=1, textColor=colors.HexColor("#1E3A8A"))
+    box_style = TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#EFF6FF")),
         ("BOX", (0, 0), (-1, -1), 1.0, colors.HexColor("#3B82F6")),
-        ("TEXTCOLOR", (0, 0), (-1, -1), colors.HexColor("#1E3A8A")),
         ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-        ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9.2),
-        ("TOPPADDING", (0, 0), (-1, -1), 10),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
-    ]))
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("TOPPADDING", (0, 0), (-1, -1), 9),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
+    ])
+    story.append(Paragraph("PROJECT REPOSITORY", lbl_style))
+    repo_box = Table([[Paragraph(f'<link href="{REPO_URL}">{REPO_URL}</link>', link_style)]], colWidths=[450])
+    repo_box.setStyle(box_style)
     repo_box.hAlign = "CENTER"
     story.append(repo_box)
+    story.append(Spacer(1, 14))
+    story.append(Paragraph("DEMO VIDEO (GITHUB)", lbl_style))
+    demo_box = Table([[Paragraph(f'<link href="{DEMO_VIDEO_URL}">{DEMO_VIDEO_URL}</link>', link_style)]], colWidths=[450])
+    demo_box.setStyle(box_style)
+    demo_box.hAlign = "CENTER"
+    story.append(demo_box)
     story.append(PageBreak())
 
     # ================= PAGES 2-3: SECTIONS 1 - 10 =================
@@ -192,7 +200,7 @@ def build_report_pdf(t: dict[str, pd.DataFrame]) -> Path:
         ["Power BI (DAX, Power Query M, HTML Preview)", "KPI cards, 5 slicers, category/supplier drill-downs & scorecard visuals"],
         ["GitHub & Demo Video", "Clean source/output repository and automated walkthrough MP4"],
     ]
-    story.append(make_rl_table(tools_rows, [195, 330]))
+    story.append(make_rl_table(tools_rows, [218, 307]))
 
     story.append(Paragraph("4. Dataset and Data Preparation", st["H1"]))
     story.append(Paragraph(
@@ -262,9 +270,11 @@ def build_report_pdf(t: dict[str, pd.DataFrame]) -> Path:
 
     story.append(Paragraph("10. References", st["H1"]))
     for ref in [
+        f'GitHub Repository: <link href="{REPO_URL}">{REPO_URL}</link>',
+        f'Demo Video (GitHub): <link href="{DEMO_VIDEO_URL}">{DEMO_VIDEO_URL}</link>',
         "Pandas Documentation: https://pandas.pydata.org/docs/",
         "Oracle SQL Language Reference: https://docs.oracle.com/en/database/",
-        "Power BI & DAX Documentation: https://learn.microsoft.com/en-us/power-bi/",
+        "Power BI &amp; DAX Documentation: https://learn.microsoft.com/en-us/power-bi/",
     ]:
         story.append(Paragraph(f"&bull; {ref}", st["Body"]))
     story.append(PageBreak())
