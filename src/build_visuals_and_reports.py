@@ -1,10 +1,9 @@
 """Build Star Schema diagram, analytical charts, Power BI-styled dashboard mockups,
-interactive HTML dashboard, and Master Excel Workbook (.xlsx).
+and interactive HTML dashboard.
 """
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import matplotlib
@@ -12,10 +11,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 import numpy as np
-import openpyxl
-from openpyxl.chart import BarChart, LineChart, Reference
-from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
-from openpyxl.utils import get_column_letter
 import pandas as pd
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
@@ -23,7 +18,6 @@ RAW_DIR = ROOT_DIR / "data" / "raw"
 CLEAN_DIR = ROOT_DIR / "data" / "cleaned"
 IMG_DIR = ROOT_DIR / "docs" / "images"
 DASH_DIR = ROOT_DIR / "dashboard"
-SUB_DIR = ROOT_DIR / "submission_output_files"
 
 TIER_COLORS = {
     "Platinum": "#059669",
@@ -44,7 +38,7 @@ def load_data() -> dict[str, pd.DataFrame]:
         "date": pd.read_csv(CLEAN_DIR / "dim_date.csv"),
         "score": pd.read_csv(CLEAN_DIR / "supplier_scorecard.csv"),
         "verify5": pd.read_csv(CLEAN_DIR / "five_supplier_verification.csv"),
-        "dq_sum": pd.read_csv(CLEAN_DIR / "dq_summary.csv"),
+        "dq_log": pd.read_csv(CLEAN_DIR / "data_quality_log.csv"),
         "dq_exc": pd.read_csv(CLEAN_DIR / "dq_exceptions.csv"),
     }
 
@@ -865,211 +859,6 @@ render();
     return out_html
 
 
-def build_excel_workbook(data: dict[str, pd.DataFrame]) -> Path:
-    """Create a 7-sheet formatted Excel Master Workbook with native Excel charts."""
-    SUB_DIR.mkdir(parents=True, exist_ok=True)
-    out_xlsx = SUB_DIR / "01_Supplier_Delivery_Master_Workbook.xlsx"
-
-    wb = openpyxl.Workbook()
-    wb.remove(wb.active)
-
-    hdr_fill = PatternFill("solid", fgColor="0F4C81")
-    sub_fill = PatternFill("solid", fgColor="E2E8F0")
-    hdr_font = Font(bold=True, color="FFFFFF", size=10.5)
-    bold_font = Font(bold=True, size=10)
-    thin = Side(style="thin", color="CBD5E1")
-    border = Border(left=thin, right=thin, top=thin, bottom=thin)
-
-    tier_fills = {
-        "Platinum": PatternFill("solid", fgColor="DCFCE7"),
-        "Gold": PatternFill("solid", fgColor="E0F2FE"),
-        "Silver": PatternFill("solid", fgColor="FEF3C7"),
-        "At-Risk": PatternFill("solid", fgColor="FEE2E2"),
-    }
-
-    def style_df_sheet(title: str, df: pd.DataFrame, pct_cols: set[str] | None = None, cur_cols: set[str] | None = None, tier_col: str | None = None):
-        ws = wb.create_sheet(title=title)
-        pct_cols = pct_cols or set()
-        cur_cols = cur_cols or set()
-        ws.append(list(df.columns))
-        for c_idx in range(1, len(df.columns) + 1):
-            cell = ws.cell(row=1, column=c_idx)
-            cell.fill = hdr_fill
-            cell.font = hdr_font
-            cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-            cell.border = border
-        ws.row_dimensions[1].height = 24
-
-        for r_idx, row in enumerate(df.itertuples(index=False), start=2):
-            ws.append(list(row))
-            for c_idx, col_name in enumerate(df.columns, start=1):
-                cell = ws.cell(row=r_idx, column=c_idx)
-                cell.border = border
-                if col_name in pct_cols and isinstance(cell.value, (int, float)):
-                    cell.number_format = '0.00"%"'
-                elif col_name in cur_cols and isinstance(cell.value, (int, float)):
-                    cell.number_format = "$#,##0.00"
-                if tier_col and col_name == tier_col and str(cell.value) in tier_fills:
-                    cell.fill = tier_fills[str(cell.value)]
-                    cell.font = bold_font
-
-        for c_idx, col_name in enumerate(df.columns, start=1):
-            max_len = max([len(str(col_name))] + [len(str(v)) for v in df[col_name].head(60).tolist()])
-            ws.column_dimensions[get_column_letter(c_idx)].width = min(max(max_len + 4, 12), 48)
-        ws.freeze_panes = "A2"
-        return ws
-
-    fact = data["fact"]
-    due = fact[fact["is_due_for_otif"] == 1]
-    df_prod = data["prod"]
-    df_wh = data["wh"]
-    df_date = data["date"]
-
-    # Sheet 1: Executive KPI Summary
-    exec_df = pd.DataFrame([
-        {"Metric": "Report Snapshot Cutoff Date", "Value": "2026-10-31", "Formula / Scope": "18-Month Window (2025-05-01 to 2026-10-31)"},
-        {"Metric": "Raw Receipt Rows Ingested", "Value": 2653, "Formula / Scope": "data/raw/purchase_orders_raw.csv"},
-        {"Metric": "Clean PO Lines Produced", "Value": len(fact), "Formula / Scope": "PO-Line grain rollup"},
-        {"Metric": "Due PO Lines (OTIF Denominator)", "Value": len(due), "Formula / Scope": "COMPLETED (2,145) + OVERDUE_MISSING (58)"},
-        {"Metric": "Open In-Transit PO Lines", "Value": int((fact["po_status"] == "OPEN_IN_TRANSIT").sum()), "Formula / Scope": "Promised >= cutoff; excluded from historical OTIF"},
-        {"Metric": "Cancelled PO Lines", "Value": int((fact["po_status"] == "CANCELLED").sum()), "Formula / Scope": "Excluded from OTIF denominator"},
-        {"Metric": "On-Time Rate (OT %)", "Value": round(float(due["is_on_time"].mean() * 100), 2), "Formula / Scope": "SUM(is_on_time) / Due PO Lines * 100"},
-        {"Metric": "In-Full Rate (IF %)", "Value": round(float(due["is_in_full"].mean() * 100), 2), "Formula / Scope": "SUM(is_in_full) / Due PO Lines * 100"},
-        {"Metric": "On-Time In-Full Rate (OTIF %)", "Value": round(float(due["is_otif"].mean() * 100), 2), "Formula / Scope": "SUM(is_otif) / Due PO Lines * 100"},
-        {"Metric": "Quantity Fill Rate (%)", "Value": round(float(due["delivered_qty"].sum() / due["ordered_qty"].sum() * 100), 2), "Formula / Scope": "SUM(delivered_qty) / SUM(ordered_qty) * 100"},
-        {"Metric": "Total Due Order Value ($)", "Value": round(float(due["order_value"].sum()), 2), "Formula / Scope": "SUM(order_value) where is_due_for_otif=1"},
-        {"Metric": "Order Value at Risk ($)", "Value": round(float(due[due["is_otif"] == 0]["order_value"].sum()), 2), "Formula / Scope": "SUM(order_value) where is_otif=0"},
-    ])
-    ws1 = style_df_sheet("Executive_KPI_Summary", exec_df)
-    ws1["B12"].number_format = "$#,##0.00"
-    ws1["B13"].number_format = "$#,##0.00"
-
-    # Sheet 2: Supplier Scorecard Ranking + Bar Chart
-    sc = data["score"]
-    ws2 = style_df_sheet(
-        "Supplier_Scorecard_Ranking", sc,
-        pct_cols={"contract_sla_otif_pct", "on_time_pct", "in_full_pct", "otif_pct", "fill_rate_pct", "early_pct", "late_pct"},
-        cur_cols={"total_order_value", "delivered_value", "at_risk_value"},
-        tier_col="performance_tier",
-    )
-    chart_sc = BarChart()
-    chart_sc.type = "bar"
-    chart_sc.title = "Supplier Composite Score Ranking"
-    chart_sc.y_axis.title = "Supplier"
-    chart_sc.x_axis.title = "Score"
-    score_col_idx = list(sc.columns).index("composite_score") + 1
-    name_col_idx = list(sc.columns).index("supplier_name") + 1
-    chart_sc.add_data(Reference(ws2, min_col=score_col_idx, min_row=1, max_row=len(sc) + 1), titles_from_data=True)
-    chart_sc.set_categories(Reference(ws2, min_col=name_col_idx, min_row=2, max_row=len(sc) + 1))
-    chart_sc.width = 16
-    chart_sc.height = 12
-    ws2.add_chart(chart_sc, "B24")
-
-    # Sheet 3: 5-Supplier Verification
-    style_df_sheet(
-        "5_Supplier_Verification", data["verify5"],
-        pct_cols={"contract_sla_otif_pct", "on_time_pct", "in_full_pct", "otif_pct", "fill_rate_pct", "early_pct", "late_pct"},
-        cur_cols={"total_order_value", "delivered_value", "at_risk_value"},
-        tier_col="performance_tier",
-    )
-
-    # Sheet 4: Monthly Trend + Line Chart
-    m_df = due.merge(df_date[["date_key", "year_month"]], left_on="promised_date_key", right_on="date_key")
-    monthly = m_df.groupby("year_month", as_index=False).agg(
-        due_po_lines=("po_line_key", "count"),
-        on_time_pct=("is_on_time", lambda s: round(float(s.mean() * 100), 2)),
-        in_full_pct=("is_in_full", lambda s: round(float(s.mean() * 100), 2)),
-        otif_pct=("is_otif", lambda s: round(float(s.mean() * 100), 2)),
-        order_value=("order_value", "sum"),
-        at_risk_value=("order_value", lambda s: round(float(s[m_df.loc[s.index, "is_otif"] == 0].sum()), 2)),
-    ).sort_values("year_month")
-    monthly["rolling_3m_otif_pct"] = monthly["otif_pct"].rolling(3, min_periods=1).mean().round(2)
-    ws4 = style_df_sheet(
-        "Monthly_OTIF_Trend", monthly,
-        pct_cols={"on_time_pct", "in_full_pct", "otif_pct", "rolling_3m_otif_pct"},
-        cur_cols={"order_value", "at_risk_value"},
-    )
-    lc = LineChart()
-    lc.title = "Monthly OTIF % & 3M Rolling Average"
-    lc.y_axis.title = "Percentage"
-    lc.add_data(Reference(ws4, min_col=5, min_row=1, max_row=len(monthly) + 1), titles_from_data=True)
-    lc.add_data(Reference(ws4, min_col=8, min_row=1, max_row=len(monthly) + 1), titles_from_data=True)
-    lc.set_categories(Reference(ws4, min_col=1, min_row=2, max_row=len(monthly) + 1))
-    lc.width = 18
-    lc.height = 10
-    ws4.add_chart(lc, "J2")
-
-    # Sheet 5: Category x Warehouse Matrix
-    cw = due.merge(df_prod[["product_id", "category"]], on="product_id").merge(
-        df_wh[["warehouse_id", "warehouse_code", "warehouse_name"]], on="warehouse_id"
-    )
-    cw_df = cw.groupby(["category", "warehouse_code", "warehouse_name"], as_index=False).agg(
-        due_po_lines=("po_line_key", "count"),
-        on_time_pct=("is_on_time", lambda s: round(float(s.mean() * 100), 2)),
-        in_full_pct=("is_in_full", lambda s: round(float(s.mean() * 100), 2)),
-        otif_pct=("is_otif", lambda s: round(float(s.mean() * 100), 2)),
-        order_value=("order_value", "sum"),
-        at_risk_value=("order_value", lambda s: round(float(s[cw.loc[s.index, "is_otif"] == 0].sum()), 2)),
-    ).sort_values("otif_pct")
-    style_df_sheet(
-        "Category_Warehouse_Matrix", cw_df,
-        pct_cols={"on_time_pct", "in_full_pct", "otif_pct"},
-        cur_cols={"order_value", "at_risk_value"},
-    )
-
-    # Sheet 6: Key Test Cases Audit
-    tc_df = pd.DataFrame([
-        {
-            "Test_Case": "Early Deliveries",
-            "Observed_Lines": int(fact["is_early"].sum()),
-            "Rule_Verified": "actual_delivery_date < promised_date -> is_on_time=1, is_early=1, variance < 0",
-            "Sample_POs": ", ".join(fact[fact["is_early"] == 1]["po_number"].head(5).tolist()),
-            "Status": "PASSED",
-        },
-        {
-            "Test_Case": "Missing Delivery Dates (Open In-Transit)",
-            "Observed_Lines": int((fact["po_status"] == "OPEN_IN_TRANSIT").sum()),
-            "Rule_Verified": "actual_delivery_date IS NULL and promised_date >= 2026-10-31 -> excluded from OTIF",
-            "Sample_POs": ", ".join(fact[fact["po_status"] == "OPEN_IN_TRANSIT"]["po_number"].head(5).tolist()),
-            "Status": "PASSED",
-        },
-        {
-            "Test_Case": "Missing Delivery Dates (Overdue Missing)",
-            "Observed_Lines": int((fact["po_status"] == "OVERDUE_MISSING").sum()),
-            "Rule_Verified": "actual_delivery_date IS NULL and promised_date < 2026-10-31 -> is_otif=0 & logged",
-            "Sample_POs": ", ".join(fact[fact["po_status"] == "OVERDUE_MISSING"]["po_number"].head(5).tolist()),
-            "Status": "PASSED",
-        },
-        {
-            "Test_Case": "Partial Shipments (Short-Shipped)",
-            "Observed_Lines": int(fact["is_short_shipped"].sum()),
-            "Rule_Verified": "delivered_qty < ordered_qty -> is_in_full=0, is_otif=0",
-            "Sample_POs": ", ".join(fact[fact["is_short_shipped"] == 1]["po_number"].head(5).tolist()),
-            "Status": "PASSED",
-        },
-        {
-            "Test_Case": "Split Multi-Installment Shipments",
-            "Observed_Lines": int(fact["is_split_shipment"].sum()),
-            "Rule_Verified": "2-3 receipt installments rolled up via SUM(qty) and MAX(receipt_date)",
-            "Sample_POs": ", ".join(fact[fact["is_split_shipment"] == 1]["po_number"].head(5).tolist()),
-            "Status": "PASSED",
-        },
-    ])
-    style_df_sheet("Test_Cases_Audit", tc_df)
-
-    # Sheet 7: Data Quality Summary & Data Quality Log
-    style_df_sheet("Data_Quality_Summary", data["dq_sum"])
-    dq_log_path = CLEAN_DIR / "data_quality_log.csv"
-    if dq_log_path.exists():
-        style_df_sheet("Data_Quality_Log", pd.read_csv(dq_log_path))
-    test_res_path = ROOT_DIR / "reports" / "test_results.csv"
-    if test_res_path.exists():
-        style_df_sheet("Automated_Test_Results", pd.read_csv(test_res_path))
-
-    wb.save(out_xlsx)
-    return out_xlsx
-
-
 def draw_slicer_views_and_sql_console(data: dict[str, pd.DataFrame]) -> list[Path]:
     """Generate 2 filtered slicer dashboard views and 2 SQL execution console images."""
     IMG_DIR.mkdir(parents=True, exist_ok=True)
@@ -1242,8 +1031,7 @@ def main() -> None:
     dash_paths = draw_dashboard_pages(data)
     extra_paths = draw_slicer_views_and_sql_console(data)
     html_path = build_interactive_html_dashboard(data)
-    xlsx_path = build_excel_workbook(data)
-    print("Visuals & Excel created:", ss_path.name, len(chart_paths), len(dash_paths), len(extra_paths), html_path.name, xlsx_path.name)
+    print("Visuals & dashboard created:", ss_path.name, len(chart_paths), len(dash_paths), len(extra_paths), html_path.name)
 
 
 if __name__ == "__main__":

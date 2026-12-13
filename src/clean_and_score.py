@@ -560,7 +560,6 @@ def run_cleaning_and_scoring() -> dict[str, object]:
     df_receipts.to_csv(CLEAN_DIR / "fact_shipment_receipts.csv", index=False)
     df_scorecard.to_csv(CLEAN_DIR / "supplier_scorecard.csv", index=False)
     df_verify5.to_csv(CLEAN_DIR / "five_supplier_verification.csv", index=False)
-    df_dq_summary.to_csv(CLEAN_DIR / "dq_summary.csv", index=False)
     df_dq_log.to_csv(CLEAN_DIR / "data_quality_log.csv", index=False)
     df_dq_exceptions.to_csv(CLEAN_DIR / "dq_exceptions.csv", index=False)
 

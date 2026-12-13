@@ -1,5 +1,0 @@
-warehouse_id,warehouse_code,warehouse_name,region,country
-1,WH-MUM,Mumbai Central Hub,India & Middle East,India
-2,WH-BLR,Bengaluru Tech DC,India & Middle East,India
-3,WH-FRA,Frankfurt Euro Hub,Europe,Germany
-4,WH-DAL,Dallas Logistics Center,North America,USA

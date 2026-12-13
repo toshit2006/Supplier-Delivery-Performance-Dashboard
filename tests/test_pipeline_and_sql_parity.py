@@ -40,7 +40,6 @@ def test_cleaned_files_and_required_columns_exist() -> None:
         "fact_shipment_receipts.csv",
         "supplier_scorecard.csv",
         "five_supplier_verification.csv",
-        "dq_summary.csv",
         "data_quality_log.csv",
         "dq_exceptions.csv",
     ]
