@@ -1,0 +1,36 @@
+{
+  "snapshot_cutoff_date": "2026-10-31",
+  "total_po_lines": 2306,
+  "due_po_lines": 2203,
+  "completed_po_lines": 2145,
+  "overdue_missing_lines": 58,
+  "open_in_transit_lines": 38,
+  "cancelled_lines": 65,
+  "early_delivery_lines": 262,
+  "split_shipment_lines": 208,
+  "short_shipped_lines": 324,
+  "on_time_pct": 78.3,
+  "in_full_pct": 82.66,
+  "otif_pct": 67.86,
+  "fill_rate_pct": 93.84,
+  "total_due_value": 16850773.05,
+  "at_risk_value": 5244369.55,
+  "top_supplier": {
+    "code": "SUP-001",
+    "name": "Apex Precision Metals",
+    "composite_score": 97.82,
+    "otif_pct": 97.09
+  },
+  "bottom_supplier": {
+    "code": "SUP-018",
+    "name": "Summit Industrial Corp",
+    "composite_score": 45.78,
+    "otif_pct": 33.73
+  },
+  "tier_counts": {
+    "Silver": 7,
+    "Platinum": 5,
+    "Gold": 4,
+    "At-Risk": 4
+  }
+}

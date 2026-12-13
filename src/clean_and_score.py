@@ -527,6 +527,18 @@ def run_cleaning_and_scoring() -> dict[str, object]:
     ]
     df_dq_summary = pd.DataFrame(dq_summary_rows)
 
+    # Concise issue-rule-count audit table (data_quality_log.csv)
+    df_dq_log = pd.DataFrame([
+        {"issue": "Exact duplicate receipt rows", "rule_applied": "Deduplicate keep='first' and log duplicate entries", "rows_affected": dedup_dropped},
+        {"issue": "Invalid or missing master keys", "rule_applied": "Quarantine rows with unmapped supplier/SKU/warehouse code", "rows_affected": int(invalid_key_mask.sum())},
+        {"issue": "Negative or zero quantities/prices", "rule_applied": "Quarantine rows where ordered_qty <= 0, received_qty < 0, or price <= 0", "rows_affected": int(invalid_qty_mask.sum())},
+        {"issue": "Impossible chronological dates", "rule_applied": "Quarantine rows where actual_delivery_date < order_date", "rows_affected": int(invalid_date_mask.sum())},
+        {"issue": "Non-ISO date formats", "rule_applied": "Parse DD/MM/YYYY, MM-DD-YYYY, DD-Mon-YYYY to ISO YYYY-MM-DD", "rows_affected": non_iso_dates_fixed},
+        {"issue": "Dirty supplier name casing/spaces", "rule_applied": "Trim whitespace & replace with canonical DIM_SUPPLIER name", "rows_affected": dirty_names_standardized},
+        {"issue": "Overdue missing delivery date", "rule_applied": "Flag promised_date < 2026-10-31 with null receipt as SLA fail (is_otif=0)", "rows_affected": int((df_fact["po_status"] == "OVERDUE_MISSING").sum())},
+        {"issue": "Multi-installment split shipments", "rule_applied": "Aggregate receipts to PO-line grain via SUM(qty) & MAX(date)", "rows_affected": int(df_fact["is_split_shipment"].sum())},
+    ])
+
     # Write cleaned CSV outputs
     # Format integer nullable columns cleanly as Int64 for CSV readability
     int_nullable_cols = [
@@ -549,6 +561,7 @@ def run_cleaning_and_scoring() -> dict[str, object]:
     df_scorecard.to_csv(CLEAN_DIR / "supplier_scorecard.csv", index=False)
     df_verify5.to_csv(CLEAN_DIR / "five_supplier_verification.csv", index=False)
     df_dq_summary.to_csv(CLEAN_DIR / "dq_summary.csv", index=False)
+    df_dq_log.to_csv(CLEAN_DIR / "data_quality_log.csv", index=False)
     df_dq_exceptions.to_csv(CLEAN_DIR / "dq_exceptions.csv", index=False)
 
     due_df = df_fact[df_fact["is_due_for_otif"] == 1]

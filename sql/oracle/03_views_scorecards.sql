@@ -160,7 +160,11 @@ SELECT
             ORDER BY m.year_month
             ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
         ), 2
-    ) AS rolling_3m_otif_pct
+    ) AS rolling_3m_otif_pct,
+    ROUND(
+        m.otif_pct - LAG(m.otif_pct) OVER (ORDER BY m.year_month),
+        2
+    ) AS mom_otif_delta_pp
 FROM monthly m
 ORDER BY m.year_month;
 

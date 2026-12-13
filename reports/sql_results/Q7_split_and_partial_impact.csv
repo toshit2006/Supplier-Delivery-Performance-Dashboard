@@ -1,0 +1,5 @@
+shipment_pattern,completed_lines,on_time_pct,in_full_pct,otif_pct,order_value
+Single Full Shipment,1648,81.86,100.0,81.86,12661250.35
+Single Short Shipment,289,70.93,0.0,0.0,2118860.2
+Split Shipments (Full Qty),173,84.39,100.0,84.39,1415662.65
+Split + Short Shipment,35,71.43,0.0,0.0,242620.45

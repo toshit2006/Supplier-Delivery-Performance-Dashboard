@@ -1,0 +1,21 @@
+category,warehouse_code,warehouse_name,due_po_lines,on_time_pct,in_full_pct,otif_pct,at_risk_value
+Industrial Fasteners,WH-MUM,Mumbai Central Hub,91,75.82,74.73,59.34,178781.3
+Electronic Components,WH-DAL,Dallas Logistics Center,117,78.63,77.78,63.25,481139.0
+Raw Metals & Alloys,WH-DAL,Dallas Logistics Center,109,76.15,79.82,63.3,355412.6
+Safety & MRO Supplies,WH-BLR,Bengaluru Tech DC,98,74.49,83.67,64.29,250088.05
+Industrial Fasteners,WH-FRA,Frankfurt Euro Hub,98,83.67,79.59,65.31,218604.85
+Raw Metals & Alloys,WH-FRA,Frankfurt Euro Hub,110,75.45,82.73,65.45,318999.8
+Raw Metals & Alloys,WH-MUM,Mumbai Central Hub,96,72.92,77.08,65.63,298478.3
+Packaging Materials,WH-MUM,Mumbai Central Hub,110,76.36,80.91,66.36,191929.75
+Industrial Fasteners,WH-BLR,Bengaluru Tech DC,125,73.6,86.4,66.4,253402.95
+Packaging Materials,WH-FRA,Frankfurt Euro Hub,127,80.31,83.46,66.93,182377.05
+Safety & MRO Supplies,WH-DAL,Dallas Logistics Center,127,76.38,79.53,66.93,237982.7
+Industrial Fasteners,WH-DAL,Dallas Logistics Center,119,77.31,83.19,67.23,245524.35
+Electronic Components,WH-BLR,Bengaluru Tech DC,96,77.08,84.38,68.75,348332.45
+Safety & MRO Supplies,WH-MUM,Mumbai Central Hub,107,75.7,86.92,69.16,249043.85
+Raw Metals & Alloys,WH-BLR,Bengaluru Tech DC,104,81.73,81.73,71.15,276417.25
+Safety & MRO Supplies,WH-FRA,Frankfurt Euro Hub,111,79.28,85.59,71.17,239880.7
+Packaging Materials,WH-DAL,Dallas Logistics Center,131,80.92,84.73,71.76,142395.5
+Electronic Components,WH-MUM,Mumbai Central Hub,109,79.82,87.16,73.39,369226.5
+Electronic Components,WH-FRA,Frankfurt Euro Hub,109,84.4,86.24,74.31,274738.45
+Packaging Materials,WH-BLR,Bengaluru Tech DC,109,85.32,85.32,75.23,131614.15

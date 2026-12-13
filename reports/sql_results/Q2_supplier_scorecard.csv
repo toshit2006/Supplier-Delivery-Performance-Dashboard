@@ -1,0 +1,21 @@
+supplier_rank,supplier_code,supplier_name,supplier_tier,region,due_po_lines,on_time_pct,in_full_pct,otif_pct,fill_rate_pct,composite_score,performance_tier,at_risk_value
+1,SUP-001,Apex Precision Metals,Strategic,North America,103,97.09,100.0,97.09,100.0,97.82,Platinum,13605.5
+2,SUP-002,Nordic Alloy Works,Strategic,Europe,119,95.8,97.48,93.28,99.56,95.17,Platinum,90709.25
+3,SUP-004,PrecisionPack GmbH,Strategic,Europe,114,92.11,96.49,88.6,98.87,91.69,Platinum,94741.25
+4,SUP-003,Helios Semiconductor,Strategic,Asia-Pacific,117,92.31,95.73,88.03,99.7,91.42,Platinum,115811.6
+5,SUP-006,Continental Fasteners,Preferred,North America,113,92.04,94.69,86.73,98.89,90.47,Platinum,98089.4
+6,SUP-007,Meridian Electronics,Preferred,Asia-Pacific,99,93.94,86.87,81.82,95.44,86.97,Gold,136249.3
+7,SUP-005,NovaPack Logistics,Preferred,India & Middle East,132,88.64,88.64,81.82,95.22,85.89,Gold,185979.2
+8,SUP-008,Bharat Steel & Wire,Preferred,India & Middle East,109,86.24,84.4,74.31,96.73,81.05,Gold,172259.4
+9,SUP-010,EuroSeal Components,Preferred,Europe,110,83.64,86.36,75.45,94.07,81.0,Gold,223678.1
+10,SUP-011,Pacific MRO Group,Standard,Asia-Pacific,74,77.03,87.84,70.27,95.49,77.12,Silver,193129.15
+11,SUP-013,LoneStar Hardware,Standard,North America,138,80.43,81.16,67.39,91.16,75.09,Silver,329415.7
+12,SUP-012,Delta Packaging Co,Standard,North America,127,73.23,81.1,62.2,94.36,71.01,Silver,421436.0
+13,SUP-009,Vanguard Microelectronics,Preferred,Asia-Pacific,103,86.41,67.96,60.19,90.28,70.92,Silver,316208.0
+14,SUP-015,Zenith Circuits,Standard,Asia-Pacific,106,73.58,81.13,60.38,93.62,70.12,Silver,310399.8
+15,SUP-016,Rhine Logistics Supply,Standard,Europe,99,70.71,80.81,58.59,93.8,68.47,Silver,364063.65
+16,SUP-017,Deccan Polymers,Standard,India & Middle East,108,69.44,80.56,54.63,94.29,66.19,Silver,328098.6
+17,SUP-019,MetroBox Packaging,Standard,India & Middle East,109,55.96,67.89,39.45,91.17,53.02,At-Risk,447462.4
+18,SUP-014,Horizon Freight & Supply,Standard,India & Middle East,136,55.15,65.44,38.97,81.66,51.25,At-Risk,512693.3
+19,SUP-020,Atlas Raw Materials,Standard,Europe,104,50.0,63.46,36.54,86.39,48.93,At-Risk,455384.4
+20,SUP-018,Summit Industrial Corp,Standard,North America,83,44.58,61.45,33.73,85.55,45.78,At-Risk,434955.55

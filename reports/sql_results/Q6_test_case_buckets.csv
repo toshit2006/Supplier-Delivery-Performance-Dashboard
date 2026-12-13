@@ -1,0 +1,9 @@
+delivery_timing_bucket,po_line_count,partial_or_split_count,order_value
+Exact On-Time,1463,322,11303573.15
+Early,262,54,1940134.4
+Late (>7d),219,64,1669491.6
+Late (4-7d),113,32,771434.15
+Late (1-3d),88,25,753760.35
+Cancelled,65,0,494708.65
+Overdue Missing Receipt,58,0,412379.4
+Open In-Transit,38,0,323588.9

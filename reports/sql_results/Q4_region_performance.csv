@@ -1,0 +1,5 @@
+supplier_region,supplier_count,due_po_lines,on_time_pct,in_full_pct,otif_pct,total_order_value,at_risk_value
+Asia-Pacific,5,499,85.17,83.97,72.55,3720630.65,1071797.85
+Europe,5,546,79.3,85.53,71.61,4227679.9,1228576.65
+North America,5,564,78.9,84.4,70.57,4362584.6,1297502.15
+India & Middle East,5,594,71.04,77.27,57.91,4539877.9,1646492.9

@@ -324,6 +324,40 @@ def draw_analytical_charts(data: dict[str, pd.DataFrame]) -> list[Path]:
     fig.savefig(p4, dpi=180)
     plt.close(fig)
     paths.append(p4)
+
+    # Chart 5: Regional Supplier Performance & Value at Risk
+    p5 = IMG_DIR / "chart_05_by_region.png"
+    reg_df = due.merge(data["sup"][["supplier_id", "region"]], on="supplier_id").groupby("region", as_index=False).agg(
+        otif_pct=("is_otif", lambda s: s.mean() * 100.0),
+        ot_pct=("is_on_time", lambda s: s.mean() * 100.0),
+        if_pct=("is_in_full", lambda s: s.mean() * 100.0),
+        at_risk_m=("order_value", lambda s: s[due.loc[s.index, "is_otif"] == 0].sum() / 1e6),
+    ).sort_values("otif_pct", ascending=True)
+    fig, (ax_r1, ax_r2) = plt.subplots(1, 2, figsize=(12.5, 4.8), dpi=180)
+    x = np.arange(len(reg_df))
+    w = 0.26
+    ax_r1.bar(x - w, reg_df["ot_pct"], width=w, color="#0284C7", label="On-Time %")
+    ax_r1.bar(x, reg_df["if_pct"], width=w, color="#00897B", label="In-Full %")
+    ax_r1.bar(x + w, reg_df["otif_pct"], width=w, color="#0F4C81", label="OTIF %")
+    ax_r1.set_xticks(x)
+    ax_r1.set_xticklabels(reg_df["region"], fontsize=8.5, fontweight="bold")
+    ax_r1.set_ylim(0, 105)
+    ax_r1.set_ylabel("Percentage (%)")
+    ax_r1.set_title("Delivery KPIs by Supplier Region", fontsize=11.5, fontweight="bold")
+    ax_r1.legend(fontsize=8.2)
+    ax_r1.grid(axis="y", alpha=0.25)
+
+    bars_r = ax_r2.barh(reg_df["region"], reg_df["at_risk_m"], color="#DC2626")
+    for b in bars_r:
+        ax_r2.text(b.get_width() + 0.04, b.get_y() + b.get_height() / 2, f"${b.get_width():.2f}M", va="center", fontsize=8.8, fontweight="bold")
+    ax_r2.set_xlim(0, reg_df["at_risk_m"].max() * 1.28)
+    ax_r2.set_xlabel("Order Value at Risk ($M)")
+    ax_r2.set_title("Non-OTIF Order Value at Risk by Region ($M)", fontsize=11.5, fontweight="bold")
+    ax_r2.grid(axis="x", alpha=0.25)
+    plt.tight_layout()
+    fig.savefig(p5, dpi=180)
+    plt.close(fig)
+    paths.append(p5)
     return paths
 
 
@@ -1023,8 +1057,14 @@ def build_excel_workbook(data: dict[str, pd.DataFrame]) -> Path:
     ])
     style_df_sheet("Test_Cases_Audit", tc_df)
 
-    # Sheet 7: Data Quality Summary
+    # Sheet 7: Data Quality Summary & Data Quality Log
     style_df_sheet("Data_Quality_Summary", data["dq_sum"])
+    dq_log_path = CLEAN_DIR / "data_quality_log.csv"
+    if dq_log_path.exists():
+        style_df_sheet("Data_Quality_Log", pd.read_csv(dq_log_path))
+    test_res_path = ROOT_DIR / "reports" / "test_results.csv"
+    if test_res_path.exists():
+        style_df_sheet("Automated_Test_Results", pd.read_csv(test_res_path))
 
     wb.save(out_xlsx)
     return out_xlsx

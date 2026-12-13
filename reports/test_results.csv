@@ -1,0 +1,5 @@
+test_case,status,details
+cleaned_files_exist,PASS,Verified 11 cleaned CSV deliverables
+keys_nulls_ranges_and_referential_integrity,PASS,Checked 2306 PO lines across 4 dimensions
+procurement_edge_cases,PASS,"Early=262, OverdueMissing=58, Open=38, Split=208, Short=324"
+python_sql_parity_and_5_suppliers,PASS,"DueTotal=$16,850,773.05 == SQL($16,850,773.05); max score diff=0.0000"

@@ -1,0 +1,9 @@
+issue,rule_applied,rows_affected
+Exact duplicate receipt rows,Deduplicate keep='first' and log duplicate entries,45
+Invalid or missing master keys,Quarantine rows with unmapped supplier/SKU/warehouse code,8
+Negative or zero quantities/prices,"Quarantine rows where ordered_qty <= 0, received_qty < 0, or price <= 0",14
+Impossible chronological dates,Quarantine rows where actual_delivery_date < order_date,12
+Non-ISO date formats,"Parse DD/MM/YYYY, MM-DD-YYYY, DD-Mon-YYYY to ISO YYYY-MM-DD",2169
+Dirty supplier name casing/spaces,Trim whitespace & replace with canonical DIM_SUPPLIER name,512
+Overdue missing delivery date,Flag promised_date < 2026-10-31 with null receipt as SLA fail (is_otif=0),58
+Multi-installment split shipments,Aggregate receipts to PO-line grain via SUM(qty) & MAX(date),208

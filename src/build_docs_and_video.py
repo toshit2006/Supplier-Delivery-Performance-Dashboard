@@ -49,7 +49,7 @@ SUB_DIR = ROOT_DIR / "submission_output_files"
 DEMO_DIR = ROOT_DIR / "demo"
 
 AUTHOR_NAME = "Toshit"
-REPO_URL = "https://github.com/toshit2006/supplier-delivery-performance"
+REPO_URL = "https://github.com/toshit2006/Supplier-Delivery-Performance-Dashboard"
 
 
 def copy_submission_csvs() -> None:
@@ -67,6 +67,9 @@ def copy_submission_csvs() -> None:
     }
     for src, dst in mapping.items():
         shutil.copyfile(src, dst)
+    test_csv = ROOT_DIR / "reports" / "test_results.csv"
+    if test_csv.exists():
+        shutil.copyfile(test_csv, SUB_DIR / "17_Test_Results_Report.csv")
 
 
 def rl_styles():
@@ -191,8 +194,8 @@ def build_complete_pdf(t: dict[str, pd.DataFrame]) -> Path:
     story.append(repo_box)
     story.append(PageBreak())
 
-    # ================= PAGES 2-4: SECTIONS 1 - 10 =================
-    story.append(Paragraph("1. Project Overview", st["H1"]))
+    # ================= PAGES 2-3: SECTIONS 1 - 10 =================
+    story.append(Paragraph("1. Abstract &amp; Problem Overview", st["H1"]))
     story.append(Paragraph(
         "This project measures inbound supplier delivery reliability across manufacturing and distribution warehouses. "
         "By tracking Purchase Order (PO) adherence to promised delivery dates and ordered quantities, procurement teams can "
@@ -631,6 +634,61 @@ def build_code_pdfs(t: dict[str, pd.DataFrame]) -> list[Path]:
     s_pbi.append(Preformatted((PBI_DIR / "power_query_transform.m").read_text(encoding="utf-8"), st["CodeBlock"]))
     doc_pbi.build(s_pbi)
     outputs.append(p_pbi)
+
+    # 16: Synopsis, SRS & Data Dictionary PDF (parsed neatly into Paragraphs & Tables)
+    p_srs = SUB_DIR / "16_Synopsis_SRS_and_Data_Dictionary.pdf"
+    doc_srs = SimpleDocTemplate(str(p_srs), pagesize=letter, leftMargin=40, rightMargin=40, topMargin=40, bottomMargin=42)
+    s_srs = [
+        Paragraph("Project Synopsis, SRS &amp; Data Dictionary (Project 26)", st["TitleHero"]),
+        Paragraph("Covers Problem Statement, 4 Objectives, 5 Business Questions, 6-Week Plan, Functional &amp; Non-Functional Requirements (FR/NFR), and Star-Schema Data Dictionary.", st["Body"]),
+    ]
+
+    def append_markdown_clean(story_list: list, md_path: Path, col_widths_fn=None) -> None:
+        lines = md_path.read_text(encoding="utf-8").splitlines()
+        tbl_buf: list[list[str]] = []
+
+        def flush_table():
+            if not tbl_buf:
+                return
+            rows = [r for r in tbl_buf if not all(set(c.strip()) <= set("-:") for c in r)]
+            if rows:
+                ncols = len(rows[0])
+                widths = col_widths_fn(ncols) if col_widths_fn else [525.0 / ncols] * ncols
+                wrapped = [[Paragraph(c.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"), ParagraphStyle("TblCell", fontName="Helvetica-Bold" if r_i == 0 else "Helvetica", fontSize=7.4, leading=9.5, textColor=colors.white if r_i == 0 else colors.HexColor("#0F172A"))) for c in row] for r_i, row in enumerate(rows)]
+                story_list.append(make_rl_table(wrapped, widths, vpad=3))
+                story_list.append(Spacer(1, 6))
+            tbl_buf.clear()
+
+        for raw in lines:
+            s = raw.strip()
+            if s.startswith("|") and s.endswith("|"):
+                tbl_buf.append([c.strip() for c in s.strip("|").split("|")])
+                continue
+            flush_table()
+            if not s or s == "---":
+                continue
+            esc = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            if s.startswith("# "):
+                story_list.append(Paragraph(esc[2:], st["H1"]))
+            elif s.startswith("## "):
+                story_list.append(Paragraph(esc[3:], st["H1"]))
+            elif s.startswith("### "):
+                story_list.append(Paragraph(esc[4:], st["H2"]))
+            elif s.startswith("- "):
+                story_list.append(Paragraph(f"&bull; {esc[2:]}", st["Body"]))
+            else:
+                story_list.append(Paragraph(esc, st["Body"]))
+        flush_table()
+
+    append_markdown_clean(s_srs, ROOT_DIR / "docs" / "05_synopsis_and_srs.md")
+    s_srs.append(PageBreak())
+    append_markdown_clean(
+        s_srs,
+        ROOT_DIR / "docs" / "06_data_dictionary.md",
+        col_widths_fn=lambda n: [95, 100, 68, 145, 122] if n == 5 else [525.0 / n] * n,
+    )
+    doc_srs.build(s_srs, onFirstPage=draw_page_chrome, onLaterPages=draw_page_chrome)
+    outputs.append(p_srs)
     return outputs
 
 
